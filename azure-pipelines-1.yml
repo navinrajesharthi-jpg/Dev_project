@@ -1,0 +1,39 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  imageName: azure-aws-webapp
+
+stages:
+
+# ---------------- CI STAGE ----------------
+- stage: CI
+  displayName: Build and Test
+  jobs:
+  - job: Build
+    steps:
+
+    - checkout: self
+
+    - script: |
+        echo "Checking project files..."
+        ls -la
+        test -f index.html
+        test -f Dockerfile
+      displayName: Validate Source Files
+
+    - task: Docker@2
+      displayName: Build and Push Docker Image
+      inputs:
+        command: buildAndPush
+        containerRegistry: dockerhub-connection
+        repository: $(dockerHubUsername)/$(imageName)
+        Dockerfile: Dockerfile
+        tags: |
+          $(Build.BuildId)
+          latest
